@@ -13,10 +13,10 @@
   <div class="section">
     <h2>Map → Ground</h2>
     <label>Scale 1 :</label>
-    <input type="number" id="scale" value="250000" />
+    <input type="number" id="scale" value="250000" step="any" />
     <small>(e.g. 250000 for 1:250000)</small>
     <div class="row">
-      <input type="number" id="mapDistance" placeholder="Map distance" />
+      <input type="number" id="mapDistance" placeholder="Map distance" step="any" />
       <select id="mapUnit" title="Map distance unit">
         <option value="cm">cm</option>
         <option value="mm">mm</option>
@@ -30,7 +30,7 @@
   <div class="section">
     <h2>Ground → Map</h2>
     <div class="row">
-      <input type="number" id="groundDistance" placeholder="Ground distance" />
+      <input type="number" id="groundDistance" placeholder="Ground distance" step="any" />
       <select id="groundUnit" title="Ground distance unit">
         <option value="km">km</option>
         <option value="m">m</option>
@@ -45,13 +45,13 @@
   <div class="section">
     <h2>Feet ⇄ Meters</h2>
     <div class="row">
-      <input type="number" id="feetInput" placeholder="Feet" />
+      <input type="number" id="feetInput" placeholder="Feet" step="any" />
       <button onclick="feetToMeters()">Feet → Meters</button>
     </div>
     <p id="feetToMetersResult" class="result"></p>
 
     <div class="row">
-      <input type="number" id="metersInput" placeholder="Meters" />
+      <input type="number" id="metersInput" placeholder="Meters" step="any" />
       <button onclick="metersToFeet()">Meters → Feet</button>
     </div>
     <p id="metersToFeetResult" class="result"></p>
@@ -63,9 +63,9 @@
 
     <h3 class="subhead">DMS → Decimal</h3>
     <div class="row">
-      <input type="number" id="dmsDeg" placeholder="Deg" />
-      <input type="number" id="dmsMin" placeholder="Min" />
-      <input type="number" id="dmsSec" placeholder="Sec" />
+      <input type="number" id="dmsDeg" placeholder="Deg" step="any" />
+      <input type="number" id="dmsMin" placeholder="Min (optional)" step="any" />
+      <input type="number" id="dmsSec" placeholder="Sec (optional)" step="any" />
       <select id="dmsHemisphere" title="Hemisphere">
         <option value="N">N</option>
         <option value="S">S</option>
@@ -80,7 +80,7 @@
 
     <h3 class="subhead">Decimal → DMS</h3>
     <div class="row">
-      <input type="number" id="decimalInput" placeholder="Decimal degrees" />
+      <input type="number" id="decimalInput" placeholder="Decimal degrees" step="any" />
       <select id="decimalAxis" title="Axis">
         <option value="lat">Latitude (N/S)</option>
         <option value="lon">Longitude (E/W)</option>
