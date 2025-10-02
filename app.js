@@ -21,7 +21,13 @@ function mapToGround() {
   const unit = document.getElementById("mapUnit").value;
   if (isNaN(d)) { alert("Enter map distance"); return; }
 
-  const meters = unit === "cm" ? (d * scale) / 100 : (d * scale);
+  let meters;
+  if (unit === "cm") {
+    meters = (d * scale) / 100;
+  } else if (unit === "mm") {
+    meters = (d * scale) / 1000;
+  }
+
   document.getElementById("groundResult").innerText =
     `${meters.toFixed(2)} m  |  ${(meters/1000).toFixed(3)} km  |  ${(meters/NM_TO_METERS).toFixed(3)} NM`;
 }
@@ -39,6 +45,7 @@ function groundToMap() {
 
   const cm = (meters * 100) / scale;
   const mm = (meters * 1000) / scale;
+
   document.getElementById("mapResult").innerText =
     `${cm.toFixed(2)} cm on map  |  ${mm.toFixed(2)} mm`;
 }
