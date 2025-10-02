@@ -9,49 +9,49 @@
 <body>
   <h1>Unit Converter</h1>
 
-  <!-- ONE CARD: Map & Ground -->
-  <div class="section">
-    <h2>Map ⇄ Ground</h2>
+  <!-- ONE CARD: Map ⇄ Ground -->
+<div class="section">
+  <h2>Map ⇄ Ground</h2>
 
-    <!-- shared scale line -->
-    <div class="scale-row">
-      <label for="scale">Scale 1 :</label>
-      <input type="number" id="scale" value="250000" step="any" />
-      <small>(e.g. 250000 for 1:250000)</small>
+  <!-- shared scale line -->
+  <div class="scale-row">
+    <label for="scale">Scale 1 :</label>
+    <input type="number" id="scale" value="250000" step="any" />
+    <small>(e.g. 250000 for 1:250000)</small>
+  </div>
+
+  <!-- two subsections inside one white square -->
+  <div class="subgrid">
+    <!-- Map → Ground -->
+    <div class="subsection">
+      <h3>Map → Ground</h3>
+      <div class="row">
+        <input type="number" id="mapDistance" placeholder="Map distance" step="any" />
+        <select id="mapUnit" title="Map distance unit">
+          <option value="cm">cm</option>
+          <option value="mm">mm</option>
+        </select>
+        <button onclick="mapToGround()">Convert</button>
+      </div>
+      <p id="groundResult" class="result"></p>
     </div>
 
-    <!-- two subsections inside one white square -->
-    <div class="subgrid">
-      <!-- Map → Ground -->
-      <div class="subsection">
-        <h3>Map → Ground</h3>
-        <div class="row">
-          <input type="number" id="mapDistance" placeholder="Map distance" step="any" />
-          <select id="mapUnit" title="Map distance unit">
-            <option value="cm">cm</option>
-            <option value="mm">mm</option>
-          </select>
-          <button onclick="mapToGround()">Convert</button>
-        </div>
-        <p id="groundResult" class="result"></p>
+    <!-- Ground → Map -->
+    <div class="subsection">
+      <h3>Ground → Map</h3>
+      <div class="row">
+        <input type="number" id="groundDistance" placeholder="Ground distance" step="any" />
+        <select id="groundUnit" title="Ground distance unit">
+          <option value="km">km</option>
+          <option value="m">m</option>
+          <option value="nm">NM</option>
+        </select>
+        <button onclick="groundToMap()">Convert</button>
       </div>
-
-      <!-- Ground → Map -->
-      <div class="subsection">
-        <h3>Ground → Map</h3>
-        <div class="row">
-          <input type="number" id="groundDistance" placeholder="Ground distance" step="any" />
-          <select id="groundUnit" title="Ground distance unit">
-            <option value="km">km</option>
-            <option value="m">m</option>
-            <option value="nm">NM</option>
-          </select>
-          <button onclick="groundToMap()">Convert</button>
-        </div>
-        <p id="mapResult" class="result"></p>
-      </div>
+      <p id="mapResult" class="result"></p>
     </div>
   </div>
+</div>
 
   <!-- Feet ⇄ Meters -->
   <div class="section">
