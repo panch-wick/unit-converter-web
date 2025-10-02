@@ -2,8 +2,8 @@
   --bg: #f7f7f7;
   --card: #ffffff;
   --text: #111827;
-  --accent: #3b82f6;     /* button color */
-  --input-bg: #f0f4fa;   /* light box color for inputs/selects */
+  --accent: #3b82f6;
+  --input-bg: #f0f4fa;
   --muted: #6b7280;
 }
 
@@ -63,10 +63,11 @@ button:hover { filter: brightness(0.95); }
 .result {
   margin-top: 8px;
   padding: 8px 10px;
-  background: #fffbea;           /* subtle highlight for results */
+  background: #fffbea;
   border: 1px solid #f5e6a7;
   border-radius: 8px;
   font-size: 16px;
+  word-break: break-word;
 }
 
 .divider {
