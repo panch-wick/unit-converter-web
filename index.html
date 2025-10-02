@@ -1,10 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8">
   <title>Unit Converter</title>
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 20px; background: #f7f7f7; }
+    h1 { text-align: center; margin-bottom: 10px; }
+    .section {
+      background: #fff; padding: 16px; margin: 16px auto; max-width: 420px;
+      border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.07);
+    }
+    input, select, button { padding: 8px; margin: 6px 4px 6px 0; font-size: 16px; }
+    button { cursor: pointer; background: #4285f4; color: #fff; border: none; border-radius: 6px; }
+    p { margin: 8px 0 0; font-size: 16px; }
+    label { display: inline-block; margin-bottom: 8px; font-weight: bold; }
+  </style>
 </head>
 <body>
   <h1>Unit Converter</h1>
@@ -12,13 +22,12 @@
   <div class="section">
     <h2>Map → Ground</h2>
     <label>Scale 1 :</label>
-    <input type="number" id="scale" value="250000" />
-    <small>(e.g. 250000 for 1:250000)</small><br /><br />
-
-    <input type="number" id="mapDistance" placeholder="Map distance" />
+    <input type="number" id="scale" value="250000">
+    <br>
+    <input type="number" id="mapDistance" placeholder="Map distance">
     <select id="mapUnit">
       <option value="cm">cm</option>
-      <option value="mm">mm</option>
+      <option value="m">m</option>
     </select>
     <button onclick="mapToGround()">Convert</button>
     <p id="groundResult"></p>
@@ -26,7 +35,7 @@
 
   <div class="section">
     <h2>Ground → Map</h2>
-    <input type="number" id="groundDistance" placeholder="Ground distance" />
+    <input type="number" id="groundDistance" placeholder="Ground distance">
     <select id="groundUnit">
       <option value="km">km</option>
       <option value="m">m</option>
@@ -38,18 +47,16 @@
 
   <div class="section">
     <h2>Feet ⇄ Meters</h2>
-    <input type="number" id="feetInput" placeholder="Feet" />
+    <input type="number" id="feetInput" placeholder="Feet">
     <button onclick="feetToMeters()">Feet → Meters</button>
     <p id="feetToMetersResult"></p>
 
-    <input type="number" id="metersInput" placeholder="Meters" />
+    <input type="number" id="metersInput" placeholder="Meters">
     <button onclick="metersToFeet()">Meters → Feet</button>
     <p id="metersToFeetResult"></p>
   </div>
 
-  <footer>
-    <p>1 NM = 1852 m • 1 ft = 0.3048 m</p>
-  </footer>
+  <p style="text-align:center; font-size:14px;">1 NM = 1852 m • 1 ft = 0.3048 m</p>
 
   <script src="app.js"></script>
 </body>
