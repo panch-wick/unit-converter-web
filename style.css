@@ -1,27 +1,47 @@
 :root {
   --bg: #f7f7f7;
-  --card: #ffffff;
-  --text: #1f2937;
-  --muted: #6b7280;
-  --shadow: 0 2px 10px rgba(0,0,0,.07);
-  --radius: 14px;
+  --card: #fff;
+  --text: #111827;
+  --accent: #3b82f6;
 }
+
 * { box-sizing: border-box; }
-html, body { height: 100%; }
 body {
   font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-  margin: 0; padding: 24px; background: var(--bg); color: var(--text);
-  font-size: 20px; line-height: 1.6;
+  margin: 20px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 18px;          /* larger base size */
+  line-height: 1.4;
 }
-.card { max-width: 540px; margin: 0 auto; background: var(--card);
-  border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; }
-h1 { text-align: center; margin: 0 0 8px; font-size: 28px; }
-h2 { margin: 10px 0 12px; font-size: 24px; }
-.section + .section { margin-top: 18px; padding-top: 14px; border-top: 1px solid #eee; }
-.row { display: flex; gap: 8px; flex-wrap: wrap; }
-input, select, button { font-size: 18px; padding: 10px 12px; border: 1px solid #ddd; border-radius: 10px; }
-input, select { flex: 1 1 150px; min-width: 140px; }
-button { cursor: pointer; background: #2563eb; color: #fff; border: none; flex: 0 0 auto; }
-button:hover { background: #1e4fd5; }
-.result { margin-top: 8px; font-size: 18px; }
-.hint { margin-top: 10px; color: var(--muted); text-align: center; font-size: 16px; }
+
+h1 { text-align: center; margin: 8px 0 18px; font-size: 28px; }
+h2 { margin: 0 0 12px; font-size: 20px; }
+
+.section {
+  background: var(--card);
+  padding: 16px;
+  margin: 16px auto;
+  max-width: 520px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.07);
+}
+
+input, select, button {
+  font-size: 18px;
+  padding: 10px 12px;
+  margin: 6px 6px 6px 0;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+}
+
+button {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  transition: filter .15s ease-in-out;
+}
+button:hover { filter: brightness(0.95); }
+p { margin: 8px 0 0; }
+footer { text-align: center; margin: 16px 0; color: #6b7280; }
