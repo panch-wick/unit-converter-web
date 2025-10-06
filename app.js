@@ -69,7 +69,7 @@ function haversineKm(lat1, lon1, lat2, lon2) {
 }
 
 /*************************
- * Map ⇄ Ground (unchanged)
+ * Map ⇄ Ground
  *************************/
 function mapToGround() {
   const scale = Number(document.getElementById("scale").value);
@@ -141,7 +141,7 @@ function refreshAngleInputs() {
 }
 
 /***********************
- * Length conversions  *
+ * Length conversions
  ***********************/
 const LENGTH_TO_METERS = {
   mm: 0.001,
@@ -165,13 +165,12 @@ function convertLengthFlow() {
   const meters = val * LENGTH_TO_METERS[from];
   const outVal = meters / LENGTH_TO_METERS[to];
 
-  // dynamic precision: more decimals for small results
   const digits = Math.abs(outVal) < 1 ? 6 : 4;
   show("lengthResult", `${val} ${from} = ${outVal.toFixed(digits)} ${to}`);
 }
 
 /***********************
- * Angle conversions   *
+ * Angle conversions
  ***********************/
 function convertAngleFlow() {
   const from = document.getElementById("angleFrom").value;
@@ -185,7 +184,6 @@ function convertAngleFlow() {
       return;
     }
   } else {
-    // from DMS
     decimal = dmsPartsToDecimal(
       document.getElementById("angleDeg").value,
       document.getElementById("angleMin").value,
@@ -194,7 +192,6 @@ function convertAngleFlow() {
     );
   }
 
-  // Output
   if (to === "decimal") {
     show("angleResult", `Decimal degrees: ${decimal.toFixed(8)}°`);
   } else {
@@ -218,7 +215,6 @@ function convertUniversal() {
  **************************************/
 function distanceDmsToDms() {
   try {
-    // Point A
     const aLat = dmsPartsToDecimal(
       document.getElementById("aLatDeg").value,
       document.getElementById("aLatMin").value,
@@ -232,7 +228,6 @@ function distanceDmsToDms() {
       document.getElementById("aLonHem").value
     );
 
-    // Point B
     const bLat = dmsPartsToDecimal(
       document.getElementById("bLatDeg").value,
       document.getElementById("bLatMin").value,
@@ -262,7 +257,7 @@ function distanceDmsToDms() {
 }
 
 /**************
- * Init       *
+ * Init
  **************/
 window.addEventListener("DOMContentLoaded", () => {
   onCategoryChange();
@@ -270,7 +265,7 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 
 /**************
- * Expose     *
+ * Expose
  **************/
 window.mapToGround = mapToGround;
 window.groundToMap = groundToMap;
