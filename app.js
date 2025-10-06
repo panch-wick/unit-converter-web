@@ -5,7 +5,6 @@ function show(id, text) {
   const el = document.getElementById(id);
   if (el) el.textContent = text;
 }
-
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
@@ -69,9 +68,9 @@ function haversineKm(lat1, lon1, lat2, lon2) {
   return R * c;
 }
 
-/***********************
- * Map ⇄ Ground scale  *
- ***********************/
+/*************************
+ * Map ⇄ Ground (unchanged)
+ *************************/
 function mapToGround() {
   const scale = Number(document.getElementById("scale").value);
   const mapDistance = Number(document.getElementById("mapDistance").value);
@@ -118,60 +117,100 @@ function groundToMap() {
     `Map distance ≈ ${map_cm.toFixed(2)} cm | ${map_mm.toFixed(1)} mm`);
 }
 
+/*************************
+ * Universal Converter UI
+ *************************/
+function onCategoryChange() {
+  const cat = document.getElementById("convCategory").value;
+  document.getElementById("lengthPanel").style.display = (cat === "length") ? "" : "none";
+  document.getElementById("anglePanel").style.display  = (cat === "angle")  ? "" : "none";
+}
+
+/* Show/hide angle input controls based on the 'from' selection */
+function refreshAngleInputs() {
+  const from = document.getElementById("angleFrom").value;
+  const dec = document.getElementById("angleInputDecimal");
+  const dms = document.getElementById("angleInputDms");
+  if (from === "decimal") {
+    dec.style.display = "";
+    dms.style.display = "none";
+  } else {
+    dec.style.display = "none";
+    dms.style.display = "";
+  }
+}
+
 /***********************
- * Feet ⇄ Meters       *
+ * Length conversions  *
  ***********************/
-function feetToMeters() {
-  const feet = Number(document.getElementById("feetInput").value);
-  if (!Number.isFinite(feet)) {
-    show("feetToMetersResult", "Enter a valid feet value.");
-    return;
-  }
-  const meters = feet * 0.3048;
-  show("feetToMetersResult", `${feet} ft = ${meters.toFixed(2)} m`);
-}
+const LENGTH_TO_METERS = {
+  mm: 0.001,
+  cm: 0.01,
+  m: 1,
+  km: 1000,
+  ft: 0.3048,
+  nm: 1852
+};
 
-function metersToFeet() {
-  const meters = Number(document.getElementById("metersInput").value);
-  if (!Number.isFinite(meters)) {
-    show("metersToFeetResult", "Enter a valid meters value.");
-    return;
-  }
-  const feet = meters / 0.3048;
-  show("metersToFeetResult", `${meters} m = ${feet.toFixed(2)} ft`);
-}
+function convertLengthFlow() {
+  const val = parseFloat(document.getElementById("lengthValue").value);
+  const from = document.getElementById("lengthFrom").value;
+  const to   = document.getElementById("lengthTo").value;
 
-/***************************
- * DMS ⇄ Decimal Degrees   *
- ***************************/
-function dmsToDecimal() {
-  try {
-    const deg = document.getElementById("dmsDeg").value;
-    const min = document.getElementById("dmsMin").value;
-    const sec = document.getElementById("dmsSec").value;
-    const hem = document.getElementById("dmsHemisphere").value;
-
-    const dec = dmsPartsToDecimal(deg, min, sec, hem);
-    show("dmsToDecimalResult", `Decimal degrees: ${dec.toFixed(8)}°`);
-  } catch (e) {
-    show("dmsToDecimalResult", e.message);
-  }
-}
-
-function decimalToDms() {
-  const dec = parseFloat(document.getElementById("decimalInput").value);
-  const axis = document.getElementById("decimalAxis").value; // lat or lon
-
-  if (!Number.isFinite(dec)) {
-    show("decimalToDmsResult", "Enter a valid decimal degree.");
+  if (!Number.isFinite(val)) {
+    show("lengthResult", "Enter a valid number.");
     return;
   }
 
-  const isLat = axis === "lat";
-  const bounded = isLat ? clamp(dec, -90, 90) : clamp(dec, -180, 180);
-  const {deg, min, sec, hem} = decimalToDmsParts(bounded, axis);
-  show("decimalToDmsResult",
-      `${bounded.toFixed(8)}° = ${deg}° ${min}′ ${sec.toFixed(3)}″ ${hem}`);
+  const meters = val * LENGTH_TO_METERS[from];
+  const outVal = meters / LENGTH_TO_METERS[to];
+
+  // dynamic precision: more decimals for small results
+  const digits = Math.abs(outVal) < 1 ? 6 : 4;
+  show("lengthResult", `${val} ${from} = ${outVal.toFixed(digits)} ${to}`);
+}
+
+/***********************
+ * Angle conversions   *
+ ***********************/
+function convertAngleFlow() {
+  const from = document.getElementById("angleFrom").value;
+  const to   = document.getElementById("angleTo").value;
+
+  let decimal;
+  if (from === "decimal") {
+    decimal = parseFloat(document.getElementById("angleDecimalInput").value);
+    if (!Number.isFinite(decimal)) {
+      show("angleResult", "Enter a valid decimal degree.");
+      return;
+    }
+  } else {
+    // from DMS
+    decimal = dmsPartsToDecimal(
+      document.getElementById("angleDeg").value,
+      document.getElementById("angleMin").value,
+      document.getElementById("angleSec").value,
+      document.getElementById("angleHem").value
+    );
+  }
+
+  // Output
+  if (to === "decimal") {
+    show("angleResult", `Decimal degrees: ${decimal.toFixed(8)}°`);
+  } else {
+    const axis = (to === "dms_lat") ? "lat" : "lon";
+    const {deg, min, sec, hem} = decimalToDmsParts(decimal, axis);
+    show("angleResult", `${decimal.toFixed(8)}° = ${deg}° ${min}′ ${sec.toFixed(3)}″ ${hem}`);
+  }
+}
+
+/***********************
+ * Dispatch by category
+ ***********************/
+function convertUniversal() {
+  const cat = document.getElementById("convCategory").value;
+  if (cat === "length") convertLengthFlow();
+  else convertAngleFlow();
 }
 
 /**************************************
@@ -207,7 +246,6 @@ function distanceDmsToDms() {
       document.getElementById("bLonHem").value
     );
 
-    // Bounds guard (helps catch typos like 190E)
     if (Math.abs(aLat) > 90 || Math.abs(bLat) > 90) throw new Error("Latitude must be between 0–90°.");
     if (Math.abs(aLon) > 180 || Math.abs(bLon) > 180) throw new Error("Longitude must be between 0–180°.");
 
@@ -224,12 +262,19 @@ function distanceDmsToDms() {
 }
 
 /**************
+ * Init       *
+ **************/
+window.addEventListener("DOMContentLoaded", () => {
+  onCategoryChange();
+  refreshAngleInputs();
+});
+
+/**************
  * Expose     *
  **************/
 window.mapToGround = mapToGround;
 window.groundToMap = groundToMap;
-window.feetToMeters = feetToMeters;
-window.metersToFeet = metersToFeet;
-window.dmsToDecimal = dmsToDecimal;
-window.decimalToDms = decimalToDms;
+window.convertUniversal = convertUniversal;
+window.onCategoryChange = onCategoryChange;
+window.refreshAngleInputs = refreshAngleInputs;
 window.distanceDmsToDms = distanceDmsToDms;
