@@ -27,12 +27,11 @@ h3 { margin: 8px 0 10px; font-size: 18px; }
   background: var(--card);
   padding: 16px;
   margin: 16px auto;
-  max-width: 760px;          /* wider to hold two columns nicely */
+  max-width: 760px;
   border-radius: 12px;
   box-shadow: 0 2px 10px rgba(0,0,0,.07);
 }
 
-/* Shared scale row inside the card */
 .scale-row {
   display: flex;
   flex-wrap: wrap;
@@ -41,11 +40,8 @@ h3 { margin: 8px 0 10px; font-size: 18px; }
   margin-bottom: 10px;
 }
 .scale-row label { font-weight: 600; }
-.scale-row input {
-  width: 180px;
-}
+.scale-row input { width: 180px; }
 
-/* Two-column layout for the subsections */
 .subgrid {
   display: grid;
   grid-template-columns: 1fr;
@@ -59,7 +55,6 @@ h3 { margin: 8px 0 10px; font-size: 18px; }
   .subgrid { grid-template-columns: 1fr 1fr; }
 }
 
-/* Subsection interior */
 .subsection {
   border: 1px dashed #cdd6e6;
   border-radius: 10px;
