@@ -49,53 +49,84 @@
     </div>
   </div>
 
-  <!-- Feet ⇄ Meters -->
+  <!-- UNIVERSAL CONVERTER (Length & Angle) -->
   <div class="section">
-    <h2>Feet ⇄ Meters</h2>
-    <div class="row">
-      <input type="number" id="feetInput" placeholder="Feet" step="any" />
-      <button onclick="feetToMeters()">Feet → Meters</button>
-    </div>
-    <p id="feetToMetersResult" class="result"></p>
+    <h2>Universal Converter</h2>
 
     <div class="row">
-      <input type="number" id="metersInput" placeholder="Meters" step="any" />
-      <button onclick="metersToFeet()">Meters → Feet</button>
-    </div>
-    <p id="metersToFeetResult" class="result"></p>
-  </div>
-
-  <!-- DMS ⇄ Decimal Degrees -->
-  <div class="section">
-    <h2>DMS ⇄ Decimal Degrees</h2>
-
-    <h3 class="subhead">DMS → Decimal</h3>
-    <div class="row">
-      <input type="number" id="dmsDeg" placeholder="Deg" step="any" />
-      <input type="number" id="dmsMin" placeholder="Min (optional)" step="any" />
-      <input type="number" id="dmsSec" placeholder="Sec (optional)" step="any" />
-      <select id="dmsHemisphere" title="Hemisphere">
-        <option value="N">N</option>
-        <option value="S">S</option>
-        <option value="E">E</option>
-        <option value="W">W</option>
+      <label for="convCategory"><strong>Category</strong></label>
+      <select id="convCategory" onchange="onCategoryChange()">
+        <option value="length">Length</option>
+        <option value="angle">Angle</option>
       </select>
-      <button onclick="dmsToDecimal()">Convert</button>
     </div>
-    <p id="dmsToDecimalResult" class="result"></p>
 
-    <hr class="divider" />
-
-    <h3 class="subhead">Decimal → DMS</h3>
-    <div class="row">
-      <input type="number" id="decimalInput" placeholder="Decimal degrees" step="any" />
-      <select id="decimalAxis" title="Axis">
-        <option value="lat">Latitude (N/S)</option>
-        <option value="lon">Longitude (E/W)</option>
-      </select>
-      <button onclick="decimalToDms()">Convert</button>
+    <!-- Length panel -->
+    <div id="lengthPanel">
+      <div class="row">
+        <input type="number" id="lengthValue" placeholder="Value" step="any" />
+        <select id="lengthFrom" title="From unit">
+          <option value="mm">mm</option>
+          <option value="cm" selected>cm</option>
+          <option value="m">m</option>
+          <option value="km">km</option>
+          <option value="ft">ft</option>
+          <option value="nm">NM</option>
+        </select>
+        <span class="arrow">→</span>
+        <select id="lengthTo" title="To unit">
+          <option value="mm">mm</option>
+          <option value="cm">cm</option>
+          <option value="m">m</option>
+          <option value="km" selected>km</option>
+          <option value="ft">ft</option>
+          <option value="nm">NM</option>
+        </select>
+        <button onclick="convertUniversal()">Convert</button>
+      </div>
+      <p id="lengthResult" class="result"></p>
     </div>
-    <p id="decimalToDmsResult" class="result"></p>
+
+    <!-- Angle panel -->
+    <div id="anglePanel" style="display:none;">
+      <div class="row">
+        <label for="angleFrom"><strong>From</strong></label>
+        <select id="angleFrom" onchange="refreshAngleInputs()">
+          <option value="decimal" selected>Decimal degrees</option>
+          <option value="dms">DMS (deg/min/sec + hemisphere)</option>
+        </select>
+        <span class="arrow">→</span>
+        <label for="angleTo"><strong>To</strong></label>
+        <select id="angleTo">
+          <option value="decimal">Decimal degrees</option>
+          <option value="dms_lat" selected>DMS (N/S)</option>
+          <option value="dms_lon">DMS (E/W)</option>
+        </select>
+      </div>
+
+      <!-- Decimal input -->
+      <div id="angleInputDecimal" class="row">
+        <input type="number" id="angleDecimalInput" placeholder="Decimal degrees" step="any" />
+      </div>
+
+      <!-- DMS input -->
+      <div id="angleInputDms" class="row" style="display:none;">
+        <input type="number" id="angleDeg" placeholder="Deg" step="any" />
+        <input type="number" id="angleMin" placeholder="Min (optional)" step="any" />
+        <input type="number" id="angleSec" placeholder="Sec (optional)" step="any" />
+        <select id="angleHem">
+          <option value="N">N</option>
+          <option value="S">S</option>
+          <option value="E">E</option>
+          <option value="W">W</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <button onclick="convertUniversal()">Convert</button>
+      </div>
+      <p id="angleResult" class="result"></p>
+    </div>
   </div>
 
   <!-- Distance between two points (DMS → DMS) -->
