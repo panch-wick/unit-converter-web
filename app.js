@@ -1,7 +1,6 @@
 /**************
  * Utilities  *
  **************/
-
 function show(id, text) {
   const el = document.getElementById(id);
   if (el) el.textContent = text;
@@ -13,29 +12,28 @@ function clamp(value, min, max) {
 
 /**
  * Convert DMS parts to signed decimal degrees.
- * Any of min/sec may be blank/NaN -> treated as 0.
- * Hemisphere N/E positive, S/W negative.
+ * - deg must be provided (number)
+ * - min/sec can be blank -> treated as 0
+ * - Hemisphere N/E positive, S/W negative
  */
 function dmsPartsToDecimal(deg, min, sec, hem) {
-  const D = Number(deg);
-  const M = Number.isFinite(Number(min)) ? Number(min) : 0;
-  const S = Number.isFinite(Number(sec)) ? Number(sec) : 0;
+  const D = parseFloat(deg);
+  const M = (min === "" || min == null) ? 0 : parseFloat(min);
+  const S = (sec === "" || sec == null) ? 0 : parseFloat(sec);
 
   if (!Number.isFinite(D)) throw new Error("Degrees must be a number.");
-
-  // basic sanity checks
   if (!Number.isFinite(M) || M < 0) throw new Error("Minutes must be ≥ 0.");
   if (!Number.isFinite(S) || S < 0) throw new Error("Seconds must be ≥ 0.");
-  if (!["N","S","E","W"].includes(String(hem).toUpperCase())) {
-    throw new Error("Hemisphere must be N/S/E/W.");
-  }
+
+  const H = String(hem).trim().toUpperCase();
+  if (!["N","S","E","W"].includes(H)) throw new Error("Hemisphere must be N/S/E/W.");
 
   const abs = Math.abs(D) + M/60 + S/3600;
-  const sign = (hem === "S" || hem === "W") ? -1 : 1;
+  const sign = (H === "S" || H === "W") ? -1 : 1;
   return sign * abs;
 }
 
-/** Convert decimal degrees to DMS string with hemisphere */
+/** Convert decimal degrees to DMS parts + hemisphere */
 function decimalToDmsParts(decimal, axis) {
   const isLat = axis === "lat";
   const hemPos = isLat ? "N" : "E";
@@ -43,8 +41,8 @@ function decimalToDmsParts(decimal, axis) {
 
   const sign = Math.sign(decimal) || 1;
   const hem = sign >= 0 ? hemPos : hemNeg;
-  let v = Math.abs(decimal);
 
+  let v = Math.abs(decimal);
   const deg = Math.floor(v);
   v = (v - deg) * 60;
   const min = Math.floor(v);
@@ -79,12 +77,11 @@ function mapToGround() {
   const mapDistance = Number(document.getElementById("mapDistance").value);
   const mapUnit = document.getElementById("mapUnit").value;
 
-  if (!scale || !mapDistance) {
-    show("groundResult", "Please enter scale and distance.");
+  if (!scale || !Number.isFinite(mapDistance)) {
+    show("groundResult", "Please enter scale and map distance.");
     return;
   }
 
-  // convert map distance to meters
   let map_m;
   if (mapUnit === "cm") map_m = mapDistance / 100;
   else if (mapUnit === "mm") map_m = mapDistance / 1000;
@@ -103,18 +100,16 @@ function groundToMap() {
   const groundDistance = Number(document.getElementById("groundDistance").value);
   const groundUnit = document.getElementById("groundUnit").value;
 
-  if (!scale || !groundDistance) {
-    show("mapResult", "Please enter scale and distance.");
+  if (!scale || !Number.isFinite(groundDistance)) {
+    show("mapResult", "Please enter scale and ground distance.");
     return;
   }
 
-  // convert ground to meters
   let ground_m;
   if (groundUnit === "km") ground_m = groundDistance * 1000;
   else if (groundUnit === "m") ground_m = groundDistance;
   else if (groundUnit === "nm") ground_m = groundDistance * 1852;
 
-  // map distance in meters on paper
   const map_m = ground_m / scale;
   const map_cm = map_m * 100;
   const map_mm = map_m * 1000;
@@ -151,7 +146,7 @@ function metersToFeet() {
  ***************************/
 function dmsToDecimal() {
   try {
-    const deg = Number(document.getElementById("dmsDeg").value);
+    const deg = document.getElementById("dmsDeg").value;
     const min = document.getElementById("dmsMin").value;
     const sec = document.getElementById("dmsSec").value;
     const hem = document.getElementById("dmsHemisphere").value;
@@ -164,14 +159,15 @@ function dmsToDecimal() {
 }
 
 function decimalToDms() {
-  const dec = Number(document.getElementById("decimalInput").value);
+  const dec = parseFloat(document.getElementById("decimalInput").value);
   const axis = document.getElementById("decimalAxis").value; // lat or lon
+
   if (!Number.isFinite(dec)) {
     show("decimalToDmsResult", "Enter a valid decimal degree.");
     return;
   }
+
   const isLat = axis === "lat";
-  // quick bounds guard
   const bounded = isLat ? clamp(dec, -90, 90) : clamp(dec, -180, 180);
   const {deg, min, sec, hem} = decimalToDmsParts(bounded, axis);
   show("decimalToDmsResult",
@@ -211,7 +207,7 @@ function distanceDmsToDms() {
       document.getElementById("bLonHem").value
     );
 
-    // Simple bounds check (useful for typos)
+    // Bounds guard (helps catch typos like 190E)
     if (Math.abs(aLat) > 90 || Math.abs(bLat) > 90) throw new Error("Latitude must be between 0–90°.");
     if (Math.abs(aLon) > 180 || Math.abs(bLon) > 180) throw new Error("Longitude must be between 0–180°.");
 
@@ -221,7 +217,7 @@ function distanceDmsToDms() {
 
     show("distanceResult",
       `Distance ≈ ${km.toFixed(3)} km | ${nm.toFixed(3)} NM | ${m.toFixed(0)} m
-       (A: ${aLat.toFixed(6)}°, ${aLon.toFixed(6)}° → B: ${bLat.toFixed(6)}°, ${bLon.toFixed(6)}°)`);
+(A: ${aLat.toFixed(6)}°, ${aLon.toFixed(6)}° → B: ${bLat.toFixed(6)}°, ${bLon.toFixed(6)}°)`);
   } catch (e) {
     show("distanceResult", e.message);
   }
