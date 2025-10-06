@@ -102,26 +102,67 @@
     <p id="decimalToDmsResult" class="result"></p>
   </div>
 
-  <!-- NEW: Coordinate Distance -->
+  <!-- Distance between two points (DMS → DMS) -->
   <div class="section">
-    <h2>Coordinate Distance (Great-circle)</h2>
-    <div class="row">
-      <strong>Point A</strong>
-      <input type="number" id="lat1" placeholder="Lat A (°)" step="any" />
-      <input type="number" id="lon1" placeholder="Lon A (°)" step="any" />
+    <h2>Distance (DMS → DMS)</h2>
+    <p class="subhead">Enter both points in Degrees / Minutes / Seconds with hemisphere.</p>
+
+    <div class="subgrid">
+      <!-- Point A -->
+      <div class="subsection">
+        <h3>Point A</h3>
+        <div class="row">
+          <strong>Lat</strong>
+          <input type="number" id="aLatDeg" placeholder="Deg" step="any" />
+          <input type="number" id="aLatMin" placeholder="Min" step="any" />
+          <input type="number" id="aLatSec" placeholder="Sec" step="any" />
+          <select id="aLatHem">
+            <option value="N">N</option>
+            <option value="S">S</option>
+          </select>
+        </div>
+        <div class="row">
+          <strong>Lon</strong>
+          <input type="number" id="aLonDeg" placeholder="Deg" step="any" />
+          <input type="number" id="aLonMin" placeholder="Min" step="any" />
+          <input type="number" id="aLonSec" placeholder="Sec" step="any" />
+          <select id="aLonHem">
+            <option value="E">E</option>
+            <option value="W">W</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Point B -->
+      <div class="subsection">
+        <h3>Point B</h3>
+        <div class="row">
+          <strong>Lat</strong>
+          <input type="number" id="bLatDeg" placeholder="Deg" step="any" />
+          <input type="number" id="bLatMin" placeholder="Min" step="any" />
+          <input type="number" id="bLatSec" placeholder="Sec" step="any" />
+          <select id="bLatHem">
+            <option value="N">N</option>
+            <option value="S">S</option>
+          </select>
+        </div>
+        <div class="row">
+          <strong>Lon</strong>
+          <input type="number" id="bLonDeg" placeholder="Deg" step="any" />
+          <input type="number" id="bLonMin" placeholder="Min" step="any" />
+          <input type="number" id="bLonSec" placeholder="Sec" step="any" />
+          <select id="bLonHem">
+            <option value="E">E</option>
+            <option value="W">W</option>
+          </select>
+        </div>
+      </div>
     </div>
-    <div class="row">
-      <strong>Point B</strong>
-      <input type="number" id="lat2" placeholder="Lat B (°)" step="any" />
-      <input type="number" id="lon2" placeholder="Lon B (°)" step="any" />
-      <select id="coordUnit" title="Output unit">
-        <option value="km">km</option>
-        <option value="m">m</option>
-        <option value="nm">NM</option>
-      </select>
-      <button onclick="computeCoordDistance()">Compute</button>
+
+    <div class="row" style="margin-top:10px;">
+      <button onclick="distanceDmsToDms()">Compute Distance</button>
     </div>
-    <p id="coordDistanceResult" class="result"></p>
+    <p id="distanceResult" class="result"></p>
   </div>
 
   <footer>
