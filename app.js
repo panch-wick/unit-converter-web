@@ -1,153 +1,192 @@
-// ===== Constants =====
-const NM_TO_METERS = 1852;
-const FT_TO_METERS = 0.3048;
+/* ===== Utility helpers ===== */
+const toFixedSmart = (num, digits = 3) => {
+  if (!isFinite(num)) return "—";
+  // pick a sensible number of decimals
+  if (Math.abs(num) >= 1000) return num.toFixed(0);
+  if (Math.abs(num) >= 100) return num.toFixed(1);
+  return num.toFixed(digits);
+};
 
-// ===== Persist scale =====
-(function () {
-  const scaleEl = document.getElementById("scale");
-  const saved = localStorage.getItem("scale");
-  if (saved) scaleEl.value = saved;
-  scaleEl.addEventListener("input", (e) => {
-    const v = parseFloat(e.target.value);
-    if (!isNaN(v) && v > 0) localStorage.setItem("scale", v);
-  });
-})();
+const show = (id, text) => {
+  document.getElementById(id).textContent = text;
+};
 
-function getScale() {
-  const v = parseFloat(document.getElementById("scale").value);
-  if (isNaN(v) || v <= 0) {
-    alert("Please enter a valid positive scale (e.g., 250000).");
-    throw new Error("Invalid scale");
-  }
-  return v;
-}
+const deg2rad = (deg) => deg * Math.PI / 180;
+const rad2deg = (rad) => rad * 180 / Math.PI;
 
-// ===== Map → Ground =====
+/* ===== Map ⇄ Ground ===== */
 function mapToGround() {
-  const scale = getScale();
-  const d = parseFloat(document.getElementById("mapDistance").value);
+  const scale = parseFloat(document.getElementById("scale").value);
+  const mapDist = parseFloat(document.getElementById("mapDistance").value);
   const unit = document.getElementById("mapUnit").value;
-  if (isNaN(d)) { alert("Enter map distance"); return; }
 
-  // Map cm/mm → ground meters
-  let meters;
-  if (unit === "cm") meters = (d * scale) / 100;
-  else if (unit === "mm") meters = (d * scale) / 1000;
-  else { alert("Unknown map unit"); return; }
+  if (!(scale > 0) || !(mapDist >= 0)) {
+    show("groundResult", "Please enter valid numbers.");
+    return;
+  }
 
-  document.getElementById("groundResult").innerText =
-    `${meters.toFixed(2)} m  |  ${(meters/1000).toFixed(3)} km  |  ${(meters/NM_TO_METERS).toFixed(3)} NM`;
+  // Convert map distance to centimeters
+  let cm = mapDist;
+  if (unit === "mm") cm = mapDist / 10;
+
+  // Ground distance in cm = map cm × scale
+  const groundCm = cm * scale;
+
+  // Report in meters / kilometers / NM
+  const meters = groundCm / 100;
+  const km = meters / 1000;
+  const nm = meters / 1852;
+
+  show("groundResult",
+    `Ground distance ≈ ${toFixedSmart(km)} km (${toFixedSmart(meters)} m, ${toFixedSmart(nm)} NM)`);
 }
 
-// ===== Ground → Map =====
 function groundToMap() {
-  const scale = getScale();
-  const d = parseFloat(document.getElementById("groundDistance").value);
+  const scale = parseFloat(document.getElementById("scale").value);
+  const ground = parseFloat(document.getElementById("groundDistance").value);
   const unit = document.getElementById("groundUnit").value;
-  if (isNaN(d)) { alert("Enter ground distance"); return; }
 
-  // Ground → meters
-  let metersGround = 0;
-  if (unit === "km") metersGround = d * 1000;
-  else if (unit === "m") metersGround = d;
-  else if (unit === "nm") metersGround = d * NM_TO_METERS;
-  else { alert("Unknown ground unit"); return; }
+  if (!(scale > 0) || !(ground >= 0)) {
+    show("mapResult", "Please enter valid numbers.");
+    return;
+  }
 
-  // meters on map, then cm and mm
-  const mapMeters = metersGround / scale;
-  const mapCm = mapMeters * 100;
-  const mapMm = mapMeters * 1000;
+  // Convert ground distance to cm
+  let meters;
+  if (unit === "km") meters = ground * 1000;
+  else if (unit === "m") meters = ground;
+  else if (unit === "nm") meters = ground * 1852;
+  const cm = meters * 100;
 
-  document.getElementById("mapResult").innerHTML =
-    `Map meters: ${mapMeters.toFixed(6)} m<br>` +
-    `Map centimeters: ${mapCm.toFixed(2)} cm<br>` +
-    `Map millimeters: ${mapMm.toFixed(2)} mm`;
+  // Map distance in cm = ground cm / scale
+  const mapCm = cm / scale;
+  const mapMm = mapCm * 10;
+
+  show("mapResult",
+    `Map distance ≈ ${toFixedSmart(mapCm)} cm (${toFixedSmart(mapMm)} mm)`);
 }
 
-// ===== Feet ⇄ Meters =====
+/* ===== Feet ⇄ Meters ===== */
 function feetToMeters() {
-  const feet = parseFloat(document.getElementById("feetInput").value);
-  if (isNaN(feet)) { alert("Enter feet"); return; }
-  const meters = feet * FT_TO_METERS;
-  document.getElementById("feetToMetersResult").innerText =
-    `${feet} ft = ${meters.toFixed(3)} m`;
+  const ft = parseFloat(document.getElementById("feetInput").value);
+  if (!isFinite(ft)) {
+    show("feetToMetersResult", "Enter feet as a number.");
+    return;
+  }
+  const m = ft * 0.3048;
+  show("feetToMetersResult", `${toFixedSmart(ft)} ft = ${toFixedSmart(m)} m`);
 }
 
 function metersToFeet() {
-  const meters = parseFloat(document.getElementById("metersInput").value);
-  if (isNaN(meters)) { alert("Enter meters"); return; }
-  const feet = meters / FT_TO_METERS;
-  document.getElementById("metersToFeetResult").innerText =
-    `${meters} m = ${feet.toFixed(3)} ft`;
+  const m = parseFloat(document.getElementById("metersInput").value);
+  if (!isFinite(m)) {
+    show("metersToFeetResult", "Enter meters as a number.");
+    return;
+  }
+  const ft = m / 0.3048;
+  show("metersToFeetResult", `${toFixedSmart(m)} m = ${toFixedSmart(ft)} ft`);
 }
 
-// ===== DMS ⇄ Decimal Degrees =====
-
-// Tolerant parser: empty minutes/seconds default to 0; validates ranges.
+/* ===== DMS ⇄ Decimal ===== */
 function dmsToDecimal() {
   const deg = parseFloat(document.getElementById("dmsDeg").value);
-  const minRaw = document.getElementById("dmsMin").value;
-  const secRaw = document.getElementById("dmsSec").value;
-  const hemi = document.getElementById("dmsHemisphere").value; // N/S/E/W
+  const min = parseFloat(document.getElementById("dmsMin").value) || 0;
+  const sec = parseFloat(document.getElementById("dmsSec").value) || 0;
+  const hemi = document.getElementById("dmsHemisphere").value;
 
-  if (isNaN(deg)) {
-    alert("Enter degrees (°).");
+  if (!isFinite(deg) || min < 0 || sec < 0) {
+    show("dmsToDecimalResult", "Enter valid DMS values.");
     return;
   }
+  let dec = Math.abs(deg) + (min / 60) + (sec / 3600);
+  // apply sign from hemisphere or negative degrees
+  if (["S", "W"].includes(hemi)) dec = -dec;
+  if (deg < 0) dec = -Math.abs(dec);
 
-  const min = minRaw === "" ? 0 : parseFloat(minRaw);
-  const sec = secRaw === "" ? 0 : parseFloat(secRaw);
-
-  if (isNaN(min) || isNaN(sec)) {
-    alert("Minutes/seconds must be numbers.");
-    return;
-  }
-  if (min < 0 || min >= 60 || sec < 0 || sec >= 60) {
-    alert("Minutes and seconds must be between 0 and 60 (non-inclusive).");
-    return;
-  }
-
-  const sign = (hemi === "S" || hemi === "W") ? -1 : 1;
-  const decimal = sign * (Math.abs(deg) + (min / 60) + (sec / 3600));
-
-  document.getElementById("dmsToDecimalResult").innerText =
-    `Decimal degrees: ${decimal.toFixed(6)}`;
+  show("dmsToDecimalResult", `Decimal degrees: ${toFixedSmart(dec, 6)}°`);
 }
 
 function decimalToDms() {
   const dec = parseFloat(document.getElementById("decimalInput").value);
-  const axis = document.getElementById("decimalAxis").value; // 'lat' or 'lon'
-
-  if (isNaN(dec)) {
-    alert("Enter a decimal degree value.");
+  const axis = document.getElementById("decimalAxis").value;
+  if (!isFinite(dec)) {
+    show("decimalToDmsResult", "Enter a decimal degree value.");
     return;
   }
 
-  // Axis-aware validation + hemisphere
-  const limit = axis === "lat" ? 90 : 180;
-  if (Math.abs(dec) > limit) {
-    alert(`${axis === "lat" ? "Latitude" : "Longitude"} must be between -${limit} and ${limit}.`);
-    return;
-  }
+  const sign = dec < 0 ? -1 : 1;
+  const abs = Math.abs(dec);
+  const d = Math.floor(abs);
+  const mFloat = (abs - d) * 60;
+  const m = Math.floor(mFloat);
+  const s = (mFloat - m) * 60;
 
-  const hemi = dec < 0
-    ? (axis === "lat" ? "S" : "W")
-    : (axis === "lat" ? "N" : "E");
+  let hemi;
+  if (axis === "lat") hemi = sign < 0 ? "S" : "N";
+  else hemi = sign < 0 ? "W" : "E";
 
-  let n = Math.abs(dec);
-  const deg = Math.floor(n);
-  n = (n - deg) * 60;
-  const min = Math.floor(n);
-  const sec = (n - min) * 60;
-
-  document.getElementById("decimalToDmsResult").innerText =
-    `${deg}° ${min}′ ${sec.toFixed(2)}″ ${hemi}`;
+  show("decimalToDmsResult",
+    `${d}° ${m}' ${toFixedSmart(s, 2)}" ${hemi}`);
 }
 
-// Expose for inline onclick
-window.mapToGround   = mapToGround;
-window.groundToMap   = groundToMap;
-window.feetToMeters  = feetToMeters;
-window.metersToFeet  = metersToFeet;
-window.dmsToDecimal  = dmsToDecimal;
-window.decimalToDms  = decimalToDms;
+/* ===== NEW: Coordinate Distance (Haversine) ===== */
+function haversineDistanceKm(lat1, lon1, lat2, lon2) {
+  // Mean Earth radius (WGS-84 mean): 6371.0088 km
+  const R = 6371.0088;
+  const φ1 = deg2rad(lat1), λ1 = deg2rad(lon1);
+  const φ2 = deg2rad(lat2), λ2 = deg2rad(lon2);
+  const dφ = φ2 - φ1;
+  const dλ = λ2 - λ1;
+
+  const a = Math.sin(dφ / 2) ** 2 +
+            Math.cos(φ1) * Math.cos(φ2) * Math.sin(dλ / 2) ** 2;
+  const c = 2 * Math.asin(Math.min(1, Math.sqrt(a)));
+  return R * c; // km
+}
+
+function computeCoordDistance() {
+  const lat1 = parseFloat(document.getElementById("lat1").value);
+  const lon1 = parseFloat(document.getElementById("lon1").value);
+  const lat2 = parseFloat(document.getElementById("lat2").value);
+  const lon2 = parseFloat(document.getElementById("lon2").value);
+  const unit = document.getElementById("coordUnit").value;
+
+  // basic validation of ranges
+  const valid =
+    isFinite(lat1) && isFinite(lon1) &&
+    isFinite(lat2) && isFinite(lon2) &&
+    Math.abs(lat1) <= 90 && Math.abs(lat2) <= 90 &&
+    Math.abs(lon1) <= 180 && Math.abs(lon2) <= 180;
+
+  if (!valid) {
+    show("coordDistanceResult", "Please enter valid coordinates (lat ±90°, lon ±180°).");
+    return;
+  }
+
+  const km = haversineDistanceKm(lat1, lon1, lat2, lon2);
+  let out, extras;
+
+  if (unit === "km") {
+    out = `${toFixedSmart(km)} km`;
+  } else if (unit === "m") {
+    out = `${toFixedSmart(km * 1000)} m`;
+  } else {
+    const nm = km * 1000 / 1852;
+    out = `${toFixedSmart(nm)} NM`;
+  }
+
+  // Always include all units for convenience
+  const nmAll = km * 1000 / 1852;
+  extras = ` | ${toFixedSmart(km)} km • ${toFixedSmart(km * 1000)} m • ${toFixedSmart(nmAll)} NM`;
+
+  show("coordDistanceResult", `Great-circle distance: ${out}${extras}`);
+}
+
+/* Expose functions to global for inline onclick handlers */
+window.mapToGround = mapToGround;
+window.groundToMap = groundToMap;
+window.feetToMeters = feetToMeters;
+window.metersToFeet = metersToFeet;
+window.dmsToDecimal = dmsToDecimal;
+window.decimalToDms = decimalToDms;
+window.computeCoordDistance = computeCoordDistance;
